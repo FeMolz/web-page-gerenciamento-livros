@@ -6,9 +6,11 @@ import {
   type IBookRepository
 } from '../repositories/book.repository.js';
 import type {
+  BatchGenreUpdateResult,
   BookOrderUpdate,
   CreateBookDTO,
   DeleteBooksByYearResult,
+  MergeGenresDTO,
   UpdateBookDTO,
   UpdateReadingYearResult
 } from '../types/book.types.js';
@@ -103,6 +105,20 @@ export class BookService {
     readingYear: number
   ): Promise<DeleteBooksByYearResult> {
     return this.books.deleteByReadingYear(userId, readingYear);
+  }
+
+  public async mergeGenres(
+    userId: string,
+    data: MergeGenresDTO
+  ): Promise<BatchGenreUpdateResult> {
+    return this.books.mergeGenres(userId, data.sourceGenres, data.targetGenre);
+  }
+
+  public async removeGenre(
+    userId: string,
+    genre: string
+  ): Promise<BatchGenreUpdateResult> {
+    return this.books.removeGenre(userId, genre);
   }
 }
 

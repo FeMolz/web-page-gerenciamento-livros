@@ -3,6 +3,7 @@ import { bookService, type BookService } from '../services/book.service.js';
 import type {
   BookOrderUpdate,
   CreateBookDTO,
+  MergeGenresDTO,
   UpdateBookDTO
 } from '../types/book.types.js';
 import {
@@ -87,6 +88,26 @@ export class BookController {
     const result = await this.service.deleteBooksByYear(userId, readingYear);
     res.status(200).json({
       message: 'Books for the specified year deleted successfully.',
+      result
+    });
+  };
+
+  public mergeGenres = async (req: Request, res: Response): Promise<void> => {
+    const userId = getAuthenticatedUserId(req);
+    const body = req.body as MergeGenresDTO;
+    const result = await this.service.mergeGenres(userId, body);
+    res.status(200).json({
+      message: 'Genres merged successfully.',
+      result
+    });
+  };
+
+  public removeGenre = async (req: Request, res: Response): Promise<void> => {
+    const userId = getAuthenticatedUserId(req);
+    const genre = getRequiredParam(req, 'genre');
+    const result = await this.service.removeGenre(userId, genre);
+    res.status(200).json({
+      message: 'Genre removed successfully.',
       result
     });
   };

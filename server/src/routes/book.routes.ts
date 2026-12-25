@@ -5,6 +5,8 @@ import { validateRequest } from '../middlewares/validate.middleware.js';
 import {
   bookIdParamSchema,
   createBookSchema,
+  genreParamSchema,
+  mergeGenresSchema,
   reorderBooksSchema,
   updateBookSchema,
   updateReadingYearSchema,
@@ -38,6 +40,18 @@ router.delete(
   '/years/:year',
   validateRequest({ params: yearParamSchema }),
   bookController.deleteBooksByYear
+);
+
+router.patch(
+  '/genres/merge',
+  validateRequest({ body: mergeGenresSchema }),
+  bookController.mergeGenres
+);
+
+router.delete(
+  '/genres/:genre',
+  validateRequest({ params: genreParamSchema }),
+  bookController.removeGenre
 );
 
 router.get(

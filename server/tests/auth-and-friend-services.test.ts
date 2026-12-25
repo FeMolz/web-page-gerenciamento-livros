@@ -46,7 +46,9 @@ function createMockBookRepo(): IBookRepository {
     deleteByIdAndUserId: vi.fn(),
     bulkUpdateOrder: vi.fn(),
     updateReadingYear: vi.fn(),
-    deleteByReadingYear: vi.fn()
+    deleteByReadingYear: vi.fn(),
+    mergeGenres: vi.fn(),
+    removeGenre: vi.fn()
   };
 }
 

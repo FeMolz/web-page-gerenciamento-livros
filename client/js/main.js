@@ -175,7 +175,8 @@ function bootstrap() {
 
   initGenresView({
     onOpenDetails: openDetailsModal,
-    onToggleFavorite: handleToggleFavorite
+    onToggleFavorite: handleToggleFavorite,
+    onGenresMutated: fetchAndRenderBooks
   });
 
   initFriendsView({

@@ -39,3 +39,13 @@ export interface UpdateReadingYearResult {
 export interface DeleteBooksByYearResult {
   deletedCount: number;
 }
+
+export interface MergeGenresDTO {
+  sourceGenres: string[];
+  targetGenre: string;
+}
+
+export interface BatchGenreUpdateResult {
+  matchedCount: number;
+  modifiedCount: number;
+}

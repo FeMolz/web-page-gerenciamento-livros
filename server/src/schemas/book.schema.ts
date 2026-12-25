@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { BOOK_STATUSES } from '../types/book.types.js';
+import {
+  cleanGenreLabel,
+  sanitizeGenres
+} from '../utils/genre-normalizer.js';
 import { objectIdSchema, yearStringSchema } from './common.schema.js';
 
 const optionalTrimmedString = z.preprocess(
@@ -54,8 +58,8 @@ export const createBookSchema = z.object({
       })
   ),
   genres: z
-    .array(z.string().trim())
-    .transform((items) => items.filter((item) => item.length > 0))
+    .array(z.string())
+    .transform((items) => sanitizeGenres(items))
     .optional()
     .default([]),
   pages: optionalNumber(
@@ -110,8 +114,8 @@ export const updateBookSchema = z
         })
     ),
     genres: z
-      .array(z.string().trim())
-      .transform((items) => items.filter((item) => item.length > 0))
+      .array(z.string())
+      .transform((items) => sanitizeGenres(items))
       .optional(),
     pages: optionalNumber(
       z
@@ -175,4 +179,34 @@ export const updateReadingYearSchema = z.object({
     .int('New year must be an integer.')
     .min(1900, 'New year must be at least 1900.')
     .max(2100, 'New year cannot exceed 2100.')
+});
+
+export const mergeGenresSchema = z.object({
+  sourceGenres: z
+    .array(z.string())
+    .transform((items) => sanitizeGenres(items))
+    .refine((items) => items.length > 0, {
+      message: 'At least one source genre is required.'
+    }),
+  targetGenre: z
+    .string()
+    .transform(cleanGenreLabel)
+    .refine((value) => value.length > 0, {
+      message: 'Target genre is required.'
+    })
+    .refine((value) => value.length <= 100, {
+      message: 'Target genre cannot exceed 100 characters.'
+    })
+});
+
+export const genreParamSchema = z.object({
+  genre: z
+    .string()
+    .transform(cleanGenreLabel)
+    .refine((value) => value.length > 0, {
+      message: 'Genre parameter is required.'
+    })
+    .refine((value) => value.length <= 100, {
+      message: 'Genre parameter cannot exceed 100 characters.'
+    })
 });

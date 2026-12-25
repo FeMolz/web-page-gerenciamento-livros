@@ -92,4 +92,20 @@ describe('API Routes & Boundary Validation', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('INVALID_JSON');
   });
+
+  it('validates PATCH /api/books/genres/merge payload at boundary', async () => {
+    const token = generateTestToken();
+    const response = await request(app)
+      .patch('/api/books/genres/merge')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        sourceGenres: [],
+        targetGenre: '   '
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(Array.isArray(response.body.error.details)).toBe(true);
+    expect(response.body.error.details.length).toBeGreaterThanOrEqual(2);
+  });
 });

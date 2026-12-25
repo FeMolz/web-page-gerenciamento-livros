@@ -1,5 +1,6 @@
 import { BOOKS_API_URL, apiRequest } from '../api.js';
 import { createBookCard } from '../components/book-card.js';
+import { createGenrePicker } from '../components/genre-picker.js';
 import { state } from '../state.js';
 import { closeModal, confirmDialog, openModal } from '../ui/modal.js';
 import { renderBookGridSkeleton } from '../ui/skeleton.js';
@@ -17,9 +18,17 @@ import {
 import { icon } from '../utils/icons.js';
 
 let callbacks = {};
+let genrePicker = null;
 
 export function initLibraryView(options) {
   callbacks = options;
+
+  const genrePickerContainer = document.getElementById('genrePickerContainer');
+  if (genrePickerContainer) {
+    genrePicker = createGenrePicker(genrePickerContainer, {
+      getBooks: () => state.books
+    });
+  }
 
   const searchIcon = document.getElementById('librarySearchIcon');
   if (searchIcon) searchIcon.innerHTML = icon('search', 'w-4 h-4');
@@ -392,6 +401,7 @@ export function openRegisterModal(year) {
   document.getElementById('bookYear').value = String(year);
   document.getElementById('bookId').value = '';
   document.getElementById('status').value = 'read';
+  genrePicker?.clear();
   updateCoverPreview('', '');
   updateRatingPreview('');
   openModal('registerModal');
@@ -413,9 +423,7 @@ export function openEditModal(book) {
     : book.authors || '';
   document.getElementById('publisher').value = book.publisher || '';
   document.getElementById('publicationYear').value = book.publicationYear ?? '';
-  document.getElementById('genres').value = Array.isArray(book.genres)
-    ? book.genres.join(', ')
-    : book.genres || '';
+  genrePicker?.setValue(book.genres || []);
   document.getElementById('pages').value = book.pages ?? '';
   document.getElementById('rating').value = book.rating ?? '';
   document.getElementById('coverUrl').value = book.coverUrl || '';
@@ -571,7 +579,6 @@ async function handleBookFormSubmit(event) {
   const bookId = String(formData.get('bookId') || '').trim();
 
   const rawAuthors = String(formData.get('authors') || '');
-  const rawGenres = String(formData.get('genres') || '');
 
   const payload = {
     title: String(formData.get('title') || '').trim(),
@@ -581,10 +588,7 @@ async function handleBookFormSubmit(event) {
       .filter(Boolean),
     publisher: String(formData.get('publisher') || '').trim(),
     publicationYear: formData.get('publicationYear'),
-    genres: rawGenres
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean),
+    genres: genrePicker ? genrePicker.getValue() : [],
     pages: formData.get('pages'),
     rating: formData.get('rating'),
     coverUrl: String(formData.get('coverUrl') || '').trim(),
@@ -611,6 +615,7 @@ async function handleBookFormSubmit(event) {
 
     closeModal('registerModal');
     event.target.reset();
+    genrePicker?.clear();
     await fetchAndRenderBooks();
   } catch (error) {
     showToast(error.message, 'error');

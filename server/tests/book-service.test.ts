@@ -14,7 +14,9 @@ function createMockBookRepository(): IBookRepository {
     deleteByIdAndUserId: vi.fn(),
     bulkUpdateOrder: vi.fn(),
     updateReadingYear: vi.fn(),
-    deleteByReadingYear: vi.fn()
+    deleteByReadingYear: vi.fn(),
+    mergeGenres: vi.fn(),
+    removeGenre: vi.fn()
   };
 }
 
@@ -75,5 +77,33 @@ describe('BookService', () => {
     expect(deleteResult).toEqual({ deletedCount: 3 });
     expect(repo.updateReadingYear).toHaveBeenCalledWith('user1', 2024, 2025);
     expect(repo.deleteByReadingYear).toHaveBeenCalledWith('user1', 2025);
+  });
+
+  it('delegates mergeGenres and removeGenre to repository', async () => {
+    const repo = createMockBookRepository();
+    vi.mocked(repo.mergeGenres).mockResolvedValue({
+      matchedCount: 4,
+      modifiedCount: 4
+    });
+    vi.mocked(repo.removeGenre).mockResolvedValue({
+      matchedCount: 2,
+      modifiedCount: 2
+    });
+    const service = new BookService(repo);
+
+    const mergeResult = await service.mergeGenres('user1', {
+      sourceGenres: ['sci-fi', 'Ficção Científica'],
+      targetGenre: 'Sci-Fi'
+    });
+    const removeResult = await service.removeGenre('user1', 'Obsolete');
+
+    expect(mergeResult).toEqual({ matchedCount: 4, modifiedCount: 4 });
+    expect(removeResult).toEqual({ matchedCount: 2, modifiedCount: 2 });
+    expect(repo.mergeGenres).toHaveBeenCalledWith(
+      'user1',
+      ['sci-fi', 'Ficção Científica'],
+      'Sci-Fi'
+    );
+    expect(repo.removeGenre).toHaveBeenCalledWith('user1', 'Obsolete');
   });
 });
