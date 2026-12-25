@@ -3,28 +3,27 @@ const API_BASE_URL =
     ? 'http://localhost:3000/api'
     : '/api';
 
-const BOOKS_API_URL = `${API_BASE_URL}/books`;
-const AUTH_API_URL = `${API_BASE_URL}/auth`;
-const FRIENDS_API_URL = `${API_BASE_URL}/friends`;
+export const BOOKS_API_URL = `${API_BASE_URL}/books`;
+export const AUTH_API_URL = `${API_BASE_URL}/auth`;
+export const FRIENDS_API_URL = `${API_BASE_URL}/friends`;
 
 const AUTH_STORAGE_KEY = 'auth-token';
 
-const BOOK_STATUS_META = {
-  want_to_read: { label: 'Want to Read', cssClass: 'want-to-read' },
-  reading: { label: 'Reading', cssClass: 'reading' },
-  read: { label: 'Read', cssClass: 'read' },
-  abandoned: { label: 'Abandoned', cssClass: 'abandoned' }
-};
+let unauthorizedHandler = null;
 
-function getToken() {
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+export function getToken() {
   return localStorage.getItem(AUTH_STORAGE_KEY);
 }
 
-function setToken(token) {
+export function setToken(token) {
   localStorage.setItem(AUTH_STORAGE_KEY, token);
 }
 
-function clearToken() {
+export function clearToken() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
@@ -56,7 +55,7 @@ function extractApiErrorMessage(payload, fallbackMessage = 'Request failed') {
   return fallbackMessage;
 }
 
-async function apiRequest(url, options = {}) {
+export async function apiRequest(url, options = {}) {
   const { auth = true, body, headers = {}, ...restOptions } = options;
   const requestHeaders = {
     ...(auth ? getAuthHeaders(body !== undefined) : {}),
@@ -78,11 +77,15 @@ async function apiRequest(url, options = {}) {
   if (!response.ok) {
     if (response.status === 401 && auth) {
       clearToken();
-      if (typeof checkAuth === 'function') {
-        checkAuth();
+      if (typeof unauthorizedHandler === 'function') {
+        unauthorizedHandler();
       }
     }
-    const errorMessage = extractApiErrorMessage(data, `Request failed (${response.status})`);
+
+    const errorMessage = extractApiErrorMessage(
+      data,
+      `Request failed (${response.status})`
+    );
     const error = new Error(errorMessage);
     error.status = response.status;
     error.payload = data;
@@ -90,20 +93,4 @@ async function apiRequest(url, options = {}) {
   }
 
   return data;
-}
-
-function escapeHtml(value) {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function getStatusMeta(status) {
-  return BOOK_STATUS_META[status] || { label: status || 'Unknown', cssClass: 'want-to-read' };
 }

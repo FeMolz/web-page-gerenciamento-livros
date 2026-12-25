@@ -1,294 +1,568 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/friends.css">
-    <link rel="icon" type="image/png" href="assets/img/books.png">
-    <title>Web Book Manager</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Book Manager</title>
+  <link rel="icon" type="image/png" href="assets/img/books.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('wbm-theme');
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+    })();
+  </script>
 </head>
 
-<body>
-    <header>
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">
-            <i class="bi bi-list"></i>
-        </button>
-        <div class="mobile-overlay" onclick="toggleSidebar()"></div>
-        <nav class="sidebar">
-            <div class="logo">
-                <img src="assets/img/books.png" alt="">
-            </div>
-            <ul>
-                <li class="sidebar-item active">
-                    <i class="bi bi-clock-history"></i>
-                    <a href="#allYears">All Years</a>
-                </li>
-                <li class="sidebar-item">
-                    <i class="bi bi-people"></i>
-                    <a href="#friends">Friends</a>
-                </li>
-                <li class="sidebar-item">
-                    <i class="bi bi-journal-bookmark"></i>
-                    <a href="#genres">Genres</a>
-                </li>
-                <li class="sidebar-item">
-                    <i class="bi bi-star"></i>
-                    <a href="#favorites">Favorites</a>
-                </li>
-                <li class="sidebar-item logout-btn" onclick="logout()">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <a>Logout</a>
-                </li>
-            </ul>
-        </nav>
+<body class="bg-canvas text-ink antialiased">
+  <!-- App Shell (hidden while unauthenticated) -->
+  <div id="appShell" class="hidden min-h-screen flex-col md:flex-row">
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-surface/95 border-b border-border-subtle">
+      <div class="flex items-center gap-3">
+        <button type="button" id="mobileMenuBtn" aria-label="Open navigation menu"
+          class="p-2 -ml-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface-hover transition-colors"></button>
+        <div class="flex items-center gap-2">
+          <img src="assets/img/books.png" alt="" class="w-6 h-6 object-contain">
+          <span id="mobileHeaderTitle" class="font-semibold text-sm text-ink">Reading Journey</span>
+        </div>
+      </div>
+      <button type="button" id="mobileQuickAddBtn"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors">
+        + Book
+      </button>
     </header>
 
-    <main>
-        <section id="allYears" class="active-section">
-        </section>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileOverlay" class="fixed inset-0 z-40 bg-black/60 hidden md:hidden"></div>
 
-        <section id="favorites">
-            <h2 class="section-title">My Favorites</h2>
-            <div id="favoritesList" class="books-grid">
+    <!-- Sidebar -->
+    <aside id="appSidebar"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border-subtle flex flex-col px-4 py-6 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="flex items-center justify-between px-2 mb-8">
+        <div class="flex items-center gap-3">
+          <img src="assets/img/books.png" alt="Web Book Manager Logo" class="w-9 h-9 object-contain">
+          <div>
+            <h1 class="font-serif text-lg font-semibold leading-tight text-ink">Book Manager</h1>
+            <p class="text-[11px] text-ink-muted">Personal Library</p>
+          </div>
+        </div>
+        <button type="button" id="mobileCloseSidebarBtn" aria-label="Close navigation menu"
+          class="md:hidden p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover"></button>
+      </div>
+
+      <nav class="flex-1 space-y-1" aria-label="Main navigation">
+        <button type="button" data-nav-section="allYears"
+          class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <span data-nav-icon="calendar"></span>
+            <span>All Years</span>
+          </span>
+          <span id="navBooksCount" class="text-xs px-2 py-0.5 rounded-full bg-surface-hover text-ink-muted">0</span>
+        </button>
+
+        <button type="button" data-nav-section="favorites"
+          class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <span data-nav-icon="heart"></span>
+            <span>Favorites</span>
+          </span>
+          <span id="navFavoritesCount" class="text-xs px-2 py-0.5 rounded-full bg-surface-hover text-ink-muted">0</span>
+        </button>
+
+        <button type="button" data-nav-section="genres"
+          class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <span data-nav-icon="tag"></span>
+            <span>Genres</span>
+          </span>
+        </button>
+
+        <button type="button" data-nav-section="friends"
+          class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <span data-nav-icon="users"></span>
+            <span>Friends</span>
+          </span>
+          <span id="navFriendRequestsBadge"
+            class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent text-white">0</span>
+        </button>
+      </nav>
+
+      <div class="pt-4 mt-4 border-t border-border-subtle space-y-1">
+        <button type="button" id="themeToggleBtn"
+          class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-hover transition-colors">
+          <span class="flex items-center gap-3">
+            <span id="themeToggleIcon"></span>
+            <span id="themeToggleLabel">Light Mode</span>
+          </span>
+        </button>
+
+        <button type="button" id="logoutBtn"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-secondary hover:text-danger hover:bg-danger-soft transition-colors">
+          <span data-nav-icon="logOut"></span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 max-w-7xl mx-auto">
+      <!-- All Years / Reading Journey -->
+      <section id="allYears" data-view-section="allYears" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-3xl font-semibold text-ink tracking-tight">My Reading Journey</h2>
+            <p class="text-sm text-ink-muted mt-1">Organize, track, and revisit every book you read.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="openAddYearBtn"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border-subtle bg-surface hover:bg-surface-hover text-sm font-medium text-ink transition-colors">
+              <span data-btn-icon="calendar"></span>
+              <span>Add Year</span>
+            </button>
+            <button type="button" id="openQuickAddBookBtn"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors shadow-sm">
+              <span data-btn-icon="plus"></span>
+              <span>Add Book</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact KPI Strip -->
+        <div id="libraryStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Search & Status Filter Bar -->
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center justify-between bg-surface border border-border-subtle rounded-2xl p-3">
+          <div class="relative flex-1 max-w-md">
+            <span id="librarySearchIcon" class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"></span>
+            <input type="search" id="librarySearchInput" placeholder="Search by title or author..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-colors">
+          </div>
+          <div id="statusFilterPills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0">
+            <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">All</button>
+            <button type="button" data-status-filter="reading" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">Reading</button>
+            <button type="button" data-status-filter="read" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">Read</button>
+            <button type="button" data-status-filter="want_to_read" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">Want to Read</button>
+            <button type="button" data-status-filter="abandoned" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors">Abandoned</button>
+          </div>
+        </div>
+
+        <!-- Year Sections Container -->
+        <div id="yearsContainer" class="space-y-6"></div>
+      </section>
+
+      <!-- Favorites -->
+      <section id="favorites" data-view-section="favorites" class="hidden space-y-6">
+        <div>
+          <h2 class="font-serif text-3xl font-semibold text-ink tracking-tight">My Favorites</h2>
+          <p class="text-sm text-ink-muted mt-1">Books you marked as favorites across all years.</p>
+        </div>
+        <div id="favoritesList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- Genres -->
+      <section id="genres" data-view-section="genres" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-3xl font-semibold text-ink tracking-tight">Browse by Genre</h2>
+            <p class="text-sm text-ink-muted mt-1">Select one or more genres to filter your collection.</p>
+          </div>
+          <button type="button" id="clearGenresBtn"
+            class="hidden self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-border-subtle text-ink-secondary hover:text-ink hover:bg-surface-hover transition-colors">
+            Clear filters
+          </button>
+        </div>
+
+        <div class="bg-surface border border-border-subtle rounded-2xl p-4 space-y-3">
+          <div class="relative max-w-xs">
+            <span id="genreSearchIcon" class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"></span>
+            <input type="search" id="genreSearchInput" placeholder="Filter genres..."
+              class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+          </div>
+          <div id="genreChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="genresList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- Friends -->
+      <section id="friends" data-view-section="friends" class="hidden space-y-6">
+        <div>
+          <h2 class="font-serif text-3xl font-semibold text-ink tracking-tight">Friends</h2>
+          <p class="text-sm text-ink-muted mt-1">Connect with readers and explore their libraries.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Friends Sidebar Panel -->
+          <div class="lg:col-span-4 bg-surface border border-border-subtle rounded-2xl p-4 space-y-5">
+            <form id="friendSearchForm" class="flex gap-2">
+              <div class="relative flex-1">
+                <span id="friendSearchIcon" class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"></span>
+                <input type="text" id="userSearchInput" placeholder="Find a friend by name..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+              </div>
+              <button type="submit" id="friendSearchBtn"
+                class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors shrink-0">
+                Search
+              </button>
+            </form>
+
+            <div id="searchResults" class="space-y-2 empty:hidden"></div>
+
+            <div id="friendRequestsSection" class="hidden space-y-2.5 pt-2 border-t border-border-subtle">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Pending Requests</h3>
+                <span id="friendRequestsCount" class="text-xs font-medium text-accent">0</span>
+              </div>
+              <div id="friendRequestsList" class="space-y-2"></div>
             </div>
-        </section>
 
-        <section id="genres">
-            <h2 class="section-title">Browse by Genre</h2>
-            <div id="genreFilters" class="genre-filters">
+            <div class="space-y-2.5 pt-2 border-t border-border-subtle">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your Friends</h3>
+              <div id="friendsList" class="space-y-2"></div>
             </div>
-            <div id="genresList" class="books-grid">
+          </div>
+
+          <!-- Selected Friend Books Panel -->
+          <div id="friendContentArea"
+            class="lg:col-span-8 bg-surface border border-border-subtle rounded-2xl p-5 sm:p-6 min-h-[380px]">
+            <div class="h-full min-h-[320px] flex flex-col items-center justify-center text-center text-ink-muted gap-3">
+              <span id="friendPlaceholderIcon"></span>
+              <p class="text-sm">Select a friend from the list to view their books.</p>
             </div>
-        </section>
-
-        <section id="friends">
-            <div class="main-header">
-                <h2 class="section-title">My Friends</h2>
-            </div>
-
-            <div class="friends-container">
-                <div class="friends-sidebar">
-                    <div class="search-box">
-                        <input type="text" id="userSearchInput" placeholder="Find a friend...">
-                        <button onclick="searchUsers()"><i class="bi bi-search"></i></button>
-                    </div>
-                    <div id="searchResults" class="search-results-list"></div>
-
-                    <div id="friendRequestsSection" style="display:none;">
-                        <h4>Requests</h4>
-                        <div id="friendRequestsList" class="requests-list"></div>
-                    </div>
-
-                    <h4 style="margin-top: 20px;">Your Friends</h4>
-                    <div id="friendsList" class="friends-list"></div>
-                </div>
-
-                <div class="friends-content" id="friendContentArea">
-                    <div class="placeholder-message">
-                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.5;"></i>
-                        <p>Select a friend to view their books</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+          </div>
+        </div>
+      </section>
     </main>
+  </div>
 
-    <!-- Register Modal -->
-    <div id="registerModal" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal('registerModal')">&times;</span>
-            <h2><span id="modalAction">Register</span> Book for <span id="modalYear"></span></h2>
-            <form id="registerForm">
-                <input type="hidden" id="bookId" name="bookId">
-                <input type="hidden" id="bookYear" name="readingYear">
-                <div class="form-group">
-                    <label for="title">Title</label>
-                    <input type="text" id="title" name="title" required>
-                </div>
-                <div class="form-group">
-                    <label for="authors">Author (comma separated)</label>
-                    <input type="text" id="authors" name="authors" required>
-                </div>
-                <div class="form-group">
-                    <label for="publisher">Publisher</label>
-                    <input type="text" id="publisher" name="publisher">
-                </div>
-                <div class="form-group">
-                    <label for="publicationYear">Publication Year</label>
-                    <input type="number" id="publicationYear" name="publicationYear">
-                </div>
-                <div class="form-group">
-                    <label for="genres">Genres (comma separated)</label>
-                    <input type="text" id="genres" name="genres">
-                </div>
-                <div class="form-group">
-                    <label for="pages">Pages</label>
-                    <input type="number" id="pages" name="pages">
-                </div>
-                <div class="form-group">
-                    <label for="rating">Rating (0-10)</label>
-                    <input type="number" id="rating" name="rating" min="0" max="10">
-                </div>
-                <div class="form-group">
-                    <label for="coverUrl">Cover URL</label>
-                    <input type="url" id="coverUrl" name="coverUrl">
-                </div>
-                <div class="form-group">
-                    <label for="synopsis">Synopsis</label>
-                    <textarea id="synopsis" name="synopsis"></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="status">Status</label>
-                    <select id="status" name="status">
-                        <option value="read">Read</option>
-                        <option value="reading">Reading</option>
-                        <option value="want_to_read">Want to Read</option>
-                        <option value="abandoned">Abandoned</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-submit">Save Book</button>
-            </form>
+  <!-- Auth Section -->
+  <section id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-canvas">
+    <div class="w-full max-w-md bg-surface border border-border-subtle rounded-3xl p-7 sm:p-8 shadow-xl space-y-6">
+      <div class="text-center space-y-2">
+        <img src="assets/img/books.png" alt="Logo" class="w-14 h-14 mx-auto object-contain">
+        <h2 id="authHeading" class="font-serif text-2xl font-semibold text-ink">Welcome Back</h2>
+        <p id="authSubtitle" class="text-sm text-ink-muted">Sign in to access your personal library</p>
+      </div>
+
+      <div id="authErrorBanner"
+        class="hidden px-3.5 py-2.5 rounded-xl bg-danger-soft border border-danger/30 text-danger text-xs leading-relaxed"></div>
+
+      <div id="authTabs" class="grid grid-cols-2 p-1 rounded-xl bg-input border border-border-subtle">
+        <button type="button" data-auth-tab="login"
+          class="auth-tab-btn py-2 rounded-lg text-sm font-medium transition-colors">Sign In</button>
+        <button type="button" data-auth-tab="register"
+          class="auth-tab-btn py-2 rounded-lg text-sm font-medium transition-colors">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="userLoginForm" data-auth-form="login" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="loginEmail" class="block text-xs font-medium text-ink-secondary">Email</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="you@example.com" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
         </div>
-    </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="loginPassword" class="block text-xs font-medium text-ink-secondary">Password</label>
+            <button type="button" data-switch-auth="forgot"
+              class="text-xs text-accent hover:underline">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+            <button type="button" data-toggle-password="loginPassword" aria-label="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"></button>
+          </div>
+        </div>
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors">
+          Sign In
+        </button>
+      </form>
 
-    <!-- Details Modal -->
-    <div id="detailsModal" class="modal">
-        <div class="modal-content details-content">
-            <span class="close-btn" onclick="closeModal('detailsModal')">&times;</span>
-            <div id="bookDetails">
+      <!-- Register Form -->
+      <form id="userRegisterForm" data-auth-form="register" class="hidden space-y-4">
+        <div class="space-y-1.5">
+          <label for="registerName" class="block text-xs font-medium text-ink-secondary">Name</label>
+          <input type="text" id="registerName" autocomplete="name" placeholder="Your name" minlength="3" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+        </div>
+        <div class="space-y-1.5">
+          <label for="registerEmail" class="block text-xs font-medium text-ink-secondary">Email</label>
+          <input type="email" id="registerEmail" autocomplete="email" placeholder="you@example.com" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+        </div>
+        <div class="space-y-1.5">
+          <label for="registerPassword" class="block text-xs font-medium text-ink-secondary">Password</label>
+          <div class="relative">
+            <input type="password" id="registerPassword" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+            <button type="button" data-toggle-password="registerPassword" aria-label="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"></button>
+          </div>
+        </div>
+        <button type="submit" id="registerSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors">
+          Create Account
+        </button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgotForm" data-auth-form="forgot" class="hidden space-y-4">
+        <div class="space-y-1.5">
+          <label for="forgotEmail" class="block text-xs font-medium text-ink-secondary">Email</label>
+          <input type="email" id="forgotEmail" placeholder="Enter your account email" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+        </div>
+        <button type="submit" id="forgotSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors">
+          Send Reset Code
+        </button>
+        <button type="button" data-switch-auth="login"
+          class="w-full py-2.5 rounded-xl border border-border-subtle text-ink-secondary hover:text-ink hover:bg-surface-hover text-sm font-medium transition-colors">
+          Back to Sign In
+        </button>
+      </form>
+
+      <!-- Reset Password Form -->
+      <form id="resetForm" data-auth-form="reset" class="hidden space-y-4">
+        <div class="space-y-1.5">
+          <label for="resetEmail" class="block text-xs font-medium text-ink-secondary">Email</label>
+          <input type="email" id="resetEmail" required readonly
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input/60 border border-border-subtle text-sm text-ink-muted">
+        </div>
+        <div class="space-y-1.5">
+          <label for="resetCode" class="block text-xs font-medium text-ink-secondary">6-Digit Code</label>
+          <input type="text" id="resetCode" placeholder="123456" maxlength="6" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink tracking-widest placeholder:text-ink-muted focus:outline-none focus:border-accent">
+        </div>
+        <div class="space-y-1.5">
+          <label for="newPassword" class="block text-xs font-medium text-ink-secondary">New Password</label>
+          <input type="password" id="newPassword" placeholder="At least 6 characters" minlength="6" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+        </div>
+        <button type="submit" id="resetSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors">
+          Update Password
+        </button>
+        <button type="button" data-switch-auth="login"
+          class="w-full py-2.5 rounded-xl border border-border-subtle text-ink-secondary hover:text-ink hover:bg-surface-hover text-sm font-medium transition-colors">
+          Back to Sign In
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Register / Edit Book Modal (2-Column Editorial Layout) -->
+  <div id="registerModal" data-modal role="dialog" aria-modal="true" aria-labelledby="bookModalHeading"
+    class="modal-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/70 overflow-y-auto">
+    <div class="modal-panel w-full max-w-3xl bg-elevated border border-border-subtle rounded-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle shrink-0">
+        <div>
+          <h2 id="bookModalHeading" class="font-serif text-xl font-semibold text-ink">
+            <span id="modalAction">Add</span> Book
+          </h2>
+          <p class="text-xs text-ink-muted">Reading year: <span id="modalYear" class="font-medium text-ink"></span></p>
+        </div>
+        <button type="button" data-close-modal="registerModal" aria-label="Close modal"
+          class="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors" data-modal-close-icon></button>
+      </div>
+
+      <form id="registerForm" class="p-6 overflow-y-auto space-y-5">
+        <input type="hidden" id="bookId" name="bookId">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <!-- Left Column: Live Cover Preview + Quick Status/Rating -->
+          <div class="md:col-span-4 space-y-4">
+            <div id="coverPreviewBox"
+              class="aspect-[2/3] w-40 md:w-full mx-auto rounded-xl overflow-hidden border border-border-subtle bg-surface-hover"></div>
+
+            <div class="space-y-1.5">
+              <label for="bookYear" class="block text-xs font-medium text-ink-secondary">Reading Year *</label>
+              <input type="number" id="bookYear" name="readingYear" min="1900" max="2100" required
+                class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink focus:outline-none focus:border-accent">
             </div>
-        </div>
-    </div>
 
-    <!-- Add Year Modal -->
-    <div id="addYearModal" class="modal">
-        <div class="modal-content" style="max-width: 400px;">
-            <span class="close-btn" onclick="closeModal('addYearModal')">&times;</span>
-            <h2>Add New Year</h2>
-            <form id="addYearForm">
-                <div class="form-group">
-                    <label for="newYearInput">Year</label>
-                    <input type="number" id="newYearInput" name="newYearInput" min="1900" max="2100" required
-                        placeholder="e.g. 2024">
-                </div>
-                <button type="submit" class="btn-submit">Add Year</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Edit Year Modal -->
-    <div id="editYearModal" class="modal">
-        <div class="modal-content" style="max-width: 400px;">
-            <span class="close-btn" onclick="closeModal('editYearModal')">&times;</span>
-            <h2>Edit Year</h2>
-            <form id="editYearForm">
-                <input type="hidden" id="originalYear">
-                <div class="form-group">
-                    <label for="editYearInput">New Year</label>
-                    <input type="number" id="editYearInput" name="editYearInput" min="1900" max="2100" required>
-                </div>
-                <button type="submit" class="btn-submit">Update Year</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Confirmation Modal -->
-    <div id="confirmationModal" class="modal">
-        <div class="modal-content" style="max-width: 350px; text-align: center;">
-            <h2>Are you sure?</h2>
-            <p id="confirmationMessage">Do you really want to delete this?</p>
-            <div class="form-actions" style="justify-content: center; gap: 10px; margin-top: 20px; display: flex;">
-                <button class="btn-cancel" onclick="closeModal('confirmationModal')"
-                    style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Cancel</button>
-                <button id="confirmBtn" class="btn-delete-confirm"
-                    style="background: var(--danger); border: none; color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Delete</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Auth Section -->
-    <section id="authSection" class="auth-overlay">
-        <div class="auth-box">
-            <div class="auth-header">
-                <img src="assets/img/books.png" alt="Logo">
-                <h2>Welcome Back</h2>
-                <p>Your personal library manager</p>
+            <div class="space-y-1.5">
+              <label for="status" class="block text-xs font-medium text-ink-secondary">Status</label>
+              <select id="status" name="status"
+                class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink focus:outline-none focus:border-accent">
+                <option value="read">Read</option>
+                <option value="reading">Reading</option>
+                <option value="want_to_read">Want to Read</option>
+                <option value="abandoned">Abandoned</option>
+              </select>
             </div>
 
-            <div class="auth-tabs">
-                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
-                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="rating" class="block text-xs font-medium text-ink-secondary">Rating (0–10)</label>
+                <span id="ratingPreviewStars" class="inline-flex items-center gap-0.5"></span>
+              </div>
+              <input type="number" id="rating" name="rating" min="0" max="10" step="0.5" placeholder="e.g. 9"
+                class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink focus:outline-none focus:border-accent">
+            </div>
+          </div>
+
+          <!-- Right Column: Book Metadata Fields -->
+          <div class="md:col-span-8 space-y-4">
+            <div class="space-y-1.5">
+              <label for="title" class="block text-xs font-medium text-ink-secondary">Title *</label>
+              <input type="text" id="title" name="title" placeholder="Book title" required
+                class="w-full px-3.5 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
             </div>
 
-            <form id="userLoginForm" class="auth-form active">
-                <div class="form-group">
-                    <input type="email" id="loginEmail" placeholder="Email" required>
-                </div>
-                <div class="form-group">
-                    <div class="password-wrapper">
-                        <input type="password" id="loginPassword" placeholder="Password" required>
-                        <i class="bi bi-eye-slash toggle-password"
-                            onclick="togglePasswordVisibility('loginPassword', this)"></i>
-                    </div>
-                </div>
-                <button type="submit" class="btn-submit">Login</button>
-                <div style="text-align: center; margin-top: 15px;">
-                    <a href="#" onclick="switchAuthTab('forgot')"
-                        style="color: var(--text-muted); font-size: 0.9rem; text-decoration: none;">Forgot Password?</a>
-                </div>
-            </form>
+            <div class="space-y-1.5">
+              <label for="authors" class="block text-xs font-medium text-ink-secondary">Author(s) * <span class="text-ink-muted font-normal">(comma separated)</span></label>
+              <input type="text" id="authors" name="authors" placeholder="e.g. Robert C. Martin" required
+                class="w-full px-3.5 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+            </div>
 
-            <form id="userRegisterForm" class="auth-form">
-                <div class="form-group">
-                    <input type="text" id="registerName" placeholder="Name" required>
-                </div>
-                <div class="form-group">
-                    <input type="email" id="registerEmail" placeholder="Email" required>
-                </div>
-                <div class="form-group">
-                    <div class="password-wrapper">
-                        <input type="password" id="registerPassword" placeholder="Password" required>
-                        <i class="bi bi-eye-slash toggle-password"
-                            onclick="togglePasswordVisibility('registerPassword', this)"></i>
-                    </div>
-                </div>
-                <button type="submit" class="btn-submit">Create Account</button>
-            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="space-y-1.5">
+                <label for="publisher" class="block text-xs font-medium text-ink-secondary">Publisher</label>
+                <input type="text" id="publisher" name="publisher" placeholder="Optional"
+                  class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+              </div>
+              <div class="space-y-1.5">
+                <label for="publicationYear" class="block text-xs font-medium text-ink-secondary">Pub. Year</label>
+                <input type="number" id="publicationYear" name="publicationYear" min="1000" max="2100" placeholder="e.g. 2017"
+                  class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+              </div>
+              <div class="space-y-1.5">
+                <label for="pages" class="block text-xs font-medium text-ink-secondary">Pages</label>
+                <input type="number" id="pages" name="pages" min="1" placeholder="e.g. 320"
+                  class="w-full px-3 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+              </div>
+            </div>
 
-            <form id="forgotForm" class="auth-form">
-                <h3 style="margin-bottom: 20px;">Recover Password</h3>
-                <div class="form-group">
-                    <input type="email" id="forgotEmail" placeholder="Enter your email" required>
-                </div>
-                <button type="submit" class="btn-submit">Send Code</button>
-                <button type="button" class="btn-submit" onclick="switchAuthTab('login')"
-                    style="background: transparent; border: 1px solid rgba(255,255,255,0.1); margin-top: 10px;">Back to
-                    Login</button>
-            </form>
+            <div class="space-y-1.5">
+              <label for="genres" class="block text-xs font-medium text-ink-secondary">Genres <span class="text-ink-muted font-normal">(comma separated)</span></label>
+              <input type="text" id="genres" name="genres" placeholder="e.g. Sci-Fi, Mystery, Classic"
+                class="w-full px-3.5 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+            </div>
 
-            <form id="resetForm" class="auth-form">
-                <h3 style="margin-bottom: 20px;">Reset Password</h3>
-                <div class="form-group">
-                    <input type="email" id="resetEmail" placeholder="Email" required readonly>
-                </div>
-                <div class="form-group">
-                    <input type="text" id="resetCode" placeholder="Enter Code" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" id="newPassword" placeholder="New Password" required>
-                </div>
-                <button type="submit" class="btn-submit">Update Password</button>
-            </form>
+            <div class="space-y-1.5">
+              <label for="coverUrl" class="block text-xs font-medium text-ink-secondary">Cover Image URL</label>
+              <input type="url" id="coverUrl" name="coverUrl" placeholder="https://..."
+                class="w-full px-3.5 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent">
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="synopsis" class="block text-xs font-medium text-ink-secondary">Synopsis / Notes</label>
+              <textarea id="synopsis" name="synopsis" rows="4" maxlength="2000" placeholder="Write a short summary or personal notes..."
+                class="w-full px-3.5 py-2 rounded-xl bg-input border border-border-subtle text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent resize-y"></textarea>
+            </div>
+          </div>
         </div>
-    </section>
 
-    <script src="js/api.js"></script>
-    <script src="js/sidebar.js"></script>
-    <script src="js/friends.js"></script>
-    <script src="js/app.js"></script>
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-border-subtle">
+          <button type="button" data-close-modal="registerModal"
+            class="px-4 py-2 rounded-xl border border-border-subtle text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-hover transition-colors">
+            Cancel
+          </button>
+          <button type="submit" id="saveBookSubmitBtn"
+            class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors">
+            Save Book
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div id="detailsModal" data-modal role="dialog" aria-modal="true" aria-label="Book details"
+    class="modal-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/70 overflow-y-auto">
+    <div class="modal-panel relative w-full max-w-3xl bg-elevated border border-border-subtle rounded-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <button type="button" data-close-modal="detailsModal" aria-label="Close modal"
+        class="absolute top-4 right-4 z-10 p-1.5 rounded-lg bg-surface/80 text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors" data-modal-close-icon></button>
+      <div id="bookDetails" class="p-6 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Add Year Modal -->
+  <div id="addYearModal" data-modal role="dialog" aria-modal="true" aria-labelledby="addYearTitle"
+    class="modal-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/70">
+    <div class="modal-panel w-full max-w-sm bg-elevated border border-border-subtle rounded-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 id="addYearTitle" class="font-serif text-xl font-semibold text-ink">Add Reading Year</h2>
+        <button type="button" data-close-modal="addYearModal" aria-label="Close modal"
+          class="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover" data-modal-close-icon></button>
+      </div>
+      <form id="addYearForm" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="newYearInput" class="block text-xs font-medium text-ink-secondary">Year</label>
+          <input type="number" id="newYearInput" name="newYearInput" min="1900" max="2100" required placeholder="e.g. 2026"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink focus:outline-none focus:border-accent">
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="addYearModal"
+            class="px-4 py-2 rounded-xl border border-border-subtle text-sm text-ink-secondary hover:bg-surface-hover">Cancel</button>
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-medium">Add Year</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Year Modal -->
+  <div id="editYearModal" data-modal role="dialog" aria-modal="true" aria-labelledby="editYearTitle"
+    class="modal-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/70">
+    <div class="modal-panel w-full max-w-sm bg-elevated border border-border-subtle rounded-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 id="editYearTitle" class="font-serif text-xl font-semibold text-ink">Rename Reading Year</h2>
+        <button type="button" data-close-modal="editYearModal" aria-label="Close modal"
+          class="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover" data-modal-close-icon></button>
+      </div>
+      <form id="editYearForm" class="space-y-4">
+        <input type="hidden" id="originalYear">
+        <div class="space-y-1.5">
+          <label for="editYearInput" class="block text-xs font-medium text-ink-secondary">New Year</label>
+          <input type="number" id="editYearInput" name="editYearInput" min="1900" max="2100" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border-subtle text-sm text-ink focus:outline-none focus:border-accent">
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="editYearModal"
+            class="px-4 py-2 rounded-xl border border-border-subtle text-sm text-ink-secondary hover:bg-surface-hover">Cancel</button>
+          <button type="submit" id="editYearSubmitBtn"
+            class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-medium">Update Year</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmationModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle"
+    class="modal-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/70">
+    <div class="modal-panel w-full max-w-sm bg-elevated border border-border-subtle rounded-2xl p-6 space-y-4">
+      <h2 id="confirmModalTitle" class="font-serif text-lg font-semibold text-ink">Are you sure?</h2>
+      <p id="confirmationMessage" class="text-sm text-ink-secondary leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" data-close-modal="confirmationModal"
+          class="px-4 py-2 rounded-lg border border-border-subtle text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-hover transition-colors">
+          Cancel
+        </button>
+        <button type="button" id="confirmBtn"
+          class="px-4 py-2 rounded-lg text-sm font-medium bg-danger text-white hover:opacity-90 transition-opacity">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" aria-live="polite"
+    class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2.5 pointer-events-none max-w-[calc(100vw-2rem)]"></div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 
 </html>
