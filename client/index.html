@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/friends.css">
     <link rel="icon" type="image/png" href="assets/img/books.png">
-    <title>Gerenciador de Livros</title>
+    <title>Web Book Manager</title>
 </head>
 
 <body>
@@ -22,23 +22,23 @@
                 <img src="assets/img/books.png" alt="">
             </div>
             <ul>
-                <li class="itens-sidebar active">
+                <li class="sidebar-item active">
                     <i class="bi bi-clock-history"></i>
                     <a href="#allYears">All Years</a>
                 </li>
-                <li class="itens-sidebar">
+                <li class="sidebar-item">
                     <i class="bi bi-people"></i>
                     <a href="#friends">Friends</a>
                 </li>
-                <li class="itens-sidebar">
+                <li class="sidebar-item">
                     <i class="bi bi-journal-bookmark"></i>
                     <a href="#genres">Genres</a>
                 </li>
-                <li class="itens-sidebar">
+                <li class="sidebar-item">
                     <i class="bi bi-star"></i>
                     <a href="#favorites">Favorites</a>
                 </li>
-                <li class="itens-sidebar logout-btn" onclick="logout()">
+                <li class="sidebar-item logout-btn" onclick="logout()">
                     <i class="bi bi-box-arrow-right"></i>
                     <a>Logout</a>
                 </li>
@@ -103,50 +103,50 @@
             <h2><span id="modalAction">Register</span> Book for <span id="modalYear"></span></h2>
             <form id="registerForm">
                 <input type="hidden" id="bookId" name="bookId">
-                <input type="hidden" id="bookYear" name="anoLeitura">
+                <input type="hidden" id="bookYear" name="readingYear">
                 <div class="form-group">
-                    <label for="titulo">Title</label>
-                    <input type="text" id="titulo" name="titulo" required>
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" required>
                 </div>
                 <div class="form-group">
-                    <label for="autor">Author (comma separated)</label>
-                    <input type="text" id="autor" name="autor" required>
+                    <label for="authors">Author (comma separated)</label>
+                    <input type="text" id="authors" name="authors" required>
                 </div>
                 <div class="form-group">
-                    <label for="editora">Publisher</label>
-                    <input type="text" id="editora" name="editora">
+                    <label for="publisher">Publisher</label>
+                    <input type="text" id="publisher" name="publisher">
                 </div>
                 <div class="form-group">
-                    <label for="anoPublicacao">Publication Year</label>
-                    <input type="number" id="anoPublicacao" name="anoPublicacao">
+                    <label for="publicationYear">Publication Year</label>
+                    <input type="number" id="publicationYear" name="publicationYear">
                 </div>
                 <div class="form-group">
-                    <label for="genero">Genres (comma separated)</label>
-                    <input type="text" id="genero" name="genero">
+                    <label for="genres">Genres (comma separated)</label>
+                    <input type="text" id="genres" name="genres">
                 </div>
                 <div class="form-group">
-                    <label for="numeroPaginas">Pages</label>
-                    <input type="number" id="numeroPaginas" name="numeroPaginas">
+                    <label for="pages">Pages</label>
+                    <input type="number" id="pages" name="pages">
                 </div>
                 <div class="form-group">
-                    <label for="nota">Rating (0-10)</label>
-                    <input type="number" id="nota" name="nota" min="0" max="10">
+                    <label for="rating">Rating (0-10)</label>
+                    <input type="number" id="rating" name="rating" min="0" max="10">
                 </div>
                 <div class="form-group">
-                    <label for="capaUrl">Cover URL</label>
-                    <input type="url" id="capaUrl" name="capaUrl">
+                    <label for="coverUrl">Cover URL</label>
+                    <input type="url" id="coverUrl" name="coverUrl">
                 </div>
                 <div class="form-group">
-                    <label for="sinopse">Synopsis</label>
-                    <textarea id="sinopse" name="sinopse"></textarea>
+                    <label for="synopsis">Synopsis</label>
+                    <textarea id="synopsis" name="synopsis"></textarea>
                 </div>
                 <div class="form-group">
                     <label for="status">Status</label>
                     <select id="status" name="status">
-                        <option value="Lido">Read</option>
-                        <option value="Lendo">Reading</option>
-                        <option value="Quero Ler">Want to Read</option>
-                        <option value="Abandonado">Abandoned</option>
+                        <option value="read">Read</option>
+                        <option value="reading">Reading</option>
+                        <option value="want_to_read">Want to Read</option>
+                        <option value="abandoned">Abandoned</option>
                     </select>
                 </div>
                 <button type="submit" class="btn-submit">Save Book</button>
@@ -285,8 +285,9 @@
         </div>
     </section>
 
+    <script src="js/api.js"></script>
     <script src="js/sidebar.js"></script>
-    <script src="js/friends_logic.js"></script>
+    <script src="js/friends.js"></script>
     <script src="js/app.js"></script>
 </body>
 

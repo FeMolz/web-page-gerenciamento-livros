@@ -90,7 +90,7 @@ aside,
     transform: scale(1.05);
 }
 
-.itens-sidebar {
+.sidebar-item {
     list-style: none;
     margin-bottom: 12px;
     padding: 12px 18px;
@@ -103,26 +103,26 @@ aside,
     color: var(--text-muted);
 }
 
-.itens-sidebar:hover {
+.sidebar-item:hover {
     background: rgba(255, 255, 255, 0.05);
     color: var(--text-main);
     transform: translateX(5px);
 }
 
-.itens-sidebar.active {
+.sidebar-item.active {
     background: linear-gradient(90deg, var(--primary-color), var(--primary-hover));
     color: white;
     box-shadow: 0 4px 15px rgba(125, 95, 255, 0.4);
 }
 
-.itens-sidebar a {
+.sidebar-item a {
     text-decoration: none;
     color: inherit;
     font-size: 1rem;
     font-weight: 500;
 }
 
-.itens-sidebar i {
+.sidebar-item i {
     font-size: 1.3rem;
 }
 
@@ -338,22 +338,22 @@ main {
     box-shadow: 0 0 8px currentColor;
 }
 
-.status-dot.lido {
+.status-dot.read {
     background-color: var(--success);
     color: var(--success);
 }
 
-.status-dot.lendo {
+.status-dot.reading {
     background-color: var(--warning);
     color: var(--warning);
 }
 
-.status-dot.quero-ler {
+.status-dot.want-to-read {
     background-color: var(--secondary-color);
     color: var(--secondary-color);
 }
 
-.status-dot.abandonado {
+.status-dot.abandoned {
     background-color: var(--danger);
     color: var(--danger);
 }
@@ -535,25 +535,25 @@ h2 {
     letter-spacing: 0.5px;
 }
 
-.status-badge.lido {
+.status-badge.read {
     background-color: rgba(0, 206, 201, 0.2);
     color: var(--success);
     border: 1px solid var(--success);
 }
 
-.status-badge.lendo {
+.status-badge.reading {
     background-color: rgba(253, 203, 110, 0.2);
     color: var(--warning);
     border: 1px solid var(--warning);
 }
 
-.status-badge.quero-ler {
+.status-badge.want-to-read {
     background-color: rgba(162, 155, 254, 0.2);
     color: var(--secondary-color);
     border: 1px solid var(--secondary-color);
 }
 
-.status-badge.abandonado {
+.status-badge.abandoned {
     background-color: rgba(255, 118, 117, 0.2);
     color: var(--danger);
     border: 1px solid var(--danger);

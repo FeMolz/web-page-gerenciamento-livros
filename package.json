@@ -1,19 +1,39 @@
 {
-  "name": "spa_livros",
-  "version": "1.0.0",
+  "name": "web-book-manager",
+  "version": "2.0.0",
   "type": "module",
-  "description": "",
-  "main": "server.js",
+  "description": "Web Book Manager application built with Node.js, Express, MongoDB, and TypeScript",
+  "main": "dist/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server/server.js",
-    "dev": "nodemon server/server.js"
+    "dev": "tsx watch server/src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "migrate:books": "tsx server/src/scripts/migrate-book-fields.ts"
   },
-  "keywords": [],
+  "keywords": [
+    "books",
+    "library",
+    "express",
+    "typescript",
+    "mongodb"
+  ],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.13.10",
+    "@types/nodemailer": "^6.4.17",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -21,9 +41,8 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "jwtoken": "^0.0.0",
-    "mongodb": "^7.0.0",
     "mongoose": "^9.0.1",
-    "nodemailer": "^7.0.11"
+    "nodemailer": "^7.0.11",
+    "zod": "^3.24.2"
   }
 }
