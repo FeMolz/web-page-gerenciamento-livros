@@ -4,7 +4,7 @@ export function renderBookGridSkeleton(count = 6) {
     cards += `
       <div class="rounded-2xl bg-surface border border-border-subtle overflow-hidden animate-pulse">
         <div class="aspect-[2/3] bg-surface-hover"></div>
-        <div class="p-3.5 space-y-2">
+        <div class="p-2.5 sm:p-3.5 space-y-2">
           <div class="h-4 bg-surface-hover rounded w-4/5"></div>
           <div class="h-3 bg-surface-hover rounded w-3/5"></div>
           <div class="h-5 bg-surface-hover rounded-full w-20 mt-2"></div>
@@ -12,7 +12,7 @@ export function renderBookGridSkeleton(count = 6) {
       </div>
     `;
   }
-  return `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">${cards}</div>`;
+  return `<div class="grid grid-cols-2 @[520px]:grid-cols-3 @[760px]:grid-cols-4 @[1020px]:grid-cols-5 @[1280px]:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">${cards}</div>`;
 }
 
 export function renderListSkeleton(count = 3) {

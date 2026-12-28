@@ -136,6 +136,39 @@ export class FriendService {
     await this.users.addMutualFriendship(senderId, receiverId);
   }
 
+  public async rejectFriendRequest(
+    userId: string,
+    requestId: string
+  ): Promise<void> {
+    const request = await this.friendRequests.findById(requestId);
+    if (!request) {
+      throw new AppError(
+        404,
+        ERROR_CODES.FRIEND_REQUEST_NOT_FOUND,
+        'Friend request was not found.'
+      );
+    }
+
+    if (request.receiver.toString() !== userId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'You are not authorized to reject this friend request.'
+      );
+    }
+
+    if (request.status !== 'pending') {
+      throw new AppError(
+        409,
+        ERROR_CODES.FRIEND_REQUEST_NOT_PENDING,
+        'This friend request has already been processed.'
+      );
+    }
+
+    request.status = 'rejected';
+    await this.friendRequests.save(request);
+  }
+
   public async getFriends(userId: string): Promise<UserPublicProfile[]> {
     return this.users.findFriendsByUserId(userId);
   }

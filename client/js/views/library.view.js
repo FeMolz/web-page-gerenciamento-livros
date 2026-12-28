@@ -316,7 +316,7 @@ export function renderLibraryYears() {
     if (!isCollapsed) {
       const grid = document.createElement('div');
       grid.className =
-        'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5';
+        'grid grid-cols-2 @[520px]:grid-cols-3 @[760px]:grid-cols-4 @[1020px]:grid-cols-5 @[1280px]:grid-cols-6 gap-3 sm:gap-4 lg:gap-5';
 
       if (yearBooks.length === 0) {
         grid.innerHTML = `
@@ -352,7 +352,7 @@ export async function handleToggleFavorite(book, buttonElement) {
       'aria-label',
       nextStatus ? 'Remove from favorites' : 'Add to favorites'
     );
-    buttonElement.className = `absolute top-2.5 left-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+    buttonElement.className = `absolute top-2 left-2 w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
       nextStatus
         ? 'bg-danger/90 text-white shadow-sm'
         : 'bg-black/60 text-white/85 hover:bg-black/80 hover:text-white'
@@ -435,7 +435,39 @@ export function openEditModal(book) {
   openModal('registerModal');
 }
 
-export function openDetailsModal(book, { readOnly = false } = {}) {
+export function openPrefilledBookModal(templateBook) {
+  closeModal('detailsModal');
+  const form = document.getElementById('registerForm');
+  form.reset();
+
+  const currentYear = new Date().getFullYear();
+  document.getElementById('modalAction').textContent = 'Add';
+  document.getElementById('modalYear').textContent = String(currentYear);
+  document.getElementById('bookYear').value = String(currentYear);
+  document.getElementById('bookId').value = '';
+
+  document.getElementById('title').value = templateBook.title || '';
+  document.getElementById('authors').value = Array.isArray(templateBook.authors)
+    ? templateBook.authors.join(', ')
+    : templateBook.authors || '';
+  document.getElementById('publisher').value = templateBook.publisher || '';
+  document.getElementById('publicationYear').value = templateBook.publicationYear ?? '';
+  genrePicker?.setValue(templateBook.genres || []);
+  document.getElementById('pages').value = templateBook.pages ?? '';
+  document.getElementById('rating').value = '';
+  document.getElementById('coverUrl').value = templateBook.coverUrl || '';
+  document.getElementById('synopsis').value = templateBook.synopsis || '';
+  document.getElementById('status').value = 'want_to_read';
+
+  updateCoverPreview(templateBook.coverUrl || '', templateBook.title || '');
+  updateRatingPreview('');
+  openModal('registerModal');
+}
+
+export function openDetailsModal(
+  book,
+  { readOnly = false, matchingOwnBook = null, onSaveToLibrary = null } = {}
+) {
   const container = document.getElementById('bookDetails');
   if (!container) return;
 
@@ -448,15 +480,47 @@ export function openDetailsModal(book, { readOnly = false } = {}) {
     ? `<img data-cover-img src="${escapeHtml(book.coverUrl)}" alt="${escapeHtml(book.title)}" class="w-full h-full object-cover">`
     : createCoverFallbackHtml(book.title, true);
 
+  let readOnlyActionBar = '';
+  if (readOnly) {
+    if (matchingOwnBook) {
+      const ownStatusMeta = getStatusMeta(matchingOwnBook.status);
+      const ownRatingText =
+        matchingOwnBook.rating !== null &&
+        matchingOwnBook.rating !== undefined &&
+        matchingOwnBook.rating !== ''
+          ? ` · Your rating: ${escapeHtml(matchingOwnBook.rating)}/10`
+          : '';
+
+      readOnlyActionBar = `
+        <div class="flex flex-wrap items-center justify-between gap-2.5 p-3.5 rounded-xl bg-accent-soft border border-accent/25 mt-2">
+          <div class="flex items-center gap-2 text-xs text-ink">
+            <span class="text-accent shrink-0">${icon('sparkles', 'w-4 h-4')}</span>
+            <span><strong>In your library</strong> (${escapeHtml(ownStatusMeta.label)}${ownRatingText})</span>
+          </div>
+        </div>
+      `;
+    } else if (typeof onSaveToLibrary === 'function') {
+      readOnlyActionBar = `
+        <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t border-border-subtle">
+          <button type="button" id="detailSaveToLibraryBtn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors shadow-sm">
+            ${icon('bookmarkPlus', 'w-4 h-4')}
+            <span>Save to Want to Read</span>
+          </button>
+        </div>
+      `;
+    }
+  }
+
   container.innerHTML = `
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-start">
       <div class="md:col-span-4">
-        <div class="aspect-[2/3] w-48 md:w-full mx-auto rounded-2xl overflow-hidden border border-border-subtle bg-surface-hover shadow-md">
+        <div class="aspect-[2/3] w-40 sm:w-48 md:w-full mx-auto rounded-2xl overflow-hidden border border-border-subtle bg-surface-hover shadow-md">
           ${coverMarkup}
         </div>
       </div>
 
-      <div class="md:col-span-8 space-y-4 pr-6">
+      <div class="md:col-span-8 space-y-4 sm:pr-6">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusMeta.pillClass}">
@@ -476,7 +540,7 @@ export function openDetailsModal(book, { readOnly = false } = {}) {
           <p class="text-sm text-ink-secondary">by ${escapeHtml(authorsText)}</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-ink-muted">
           ${book.publisher ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Publisher:</strong> ${escapeHtml(book.publisher)}</span>` : ''}
           ${book.publicationYear ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Published:</strong> ${escapeHtml(book.publicationYear)}</span>` : ''}
           ${book.pages ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Pages:</strong> ${escapeHtml(book.pages)}</span>` : ''}
@@ -497,8 +561,10 @@ export function openDetailsModal(book, { readOnly = false } = {}) {
                 ${genres
                   .map(
                     (genre) =>
-                      `<button type="button" data-detail-genre="${escapeHtml(genre)}"
-                        class="px-2.5 py-1 rounded-full text-xs font-medium bg-surface hover:bg-accent-soft hover:text-accent border border-border-subtle text-ink-secondary transition-colors">
+                      `<button type="button" data-detail-genre="${escapeHtml(genre)}" ${readOnly ? 'disabled' : ''}
+                        class="px-2.5 py-1 rounded-full text-xs font-medium bg-surface ${
+                          readOnly ? 'cursor-default' : 'hover:bg-accent-soft hover:text-accent'
+                        } border border-border-subtle text-ink-secondary transition-colors">
                         ${escapeHtml(genre)}
                       </button>`
                   )
@@ -537,7 +603,7 @@ export function openDetailsModal(book, { readOnly = false } = {}) {
                   <span>Delete</span>
                 </button>
               </div>`
-            : ''
+            : readOnlyActionBar
         }
       </div>
     </div>
@@ -566,6 +632,10 @@ export function openDetailsModal(book, { readOnly = false } = {}) {
 
     container.querySelector('#detailDeleteBtn')?.addEventListener('click', () => {
       void handleDeleteBook(book);
+    });
+  } else if (typeof onSaveToLibrary === 'function') {
+    container.querySelector('#detailSaveToLibraryBtn')?.addEventListener('click', () => {
+      onSaveToLibrary(book);
     });
   }
 

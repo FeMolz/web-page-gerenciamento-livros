@@ -8,6 +8,7 @@ import { renderFavoritesView } from './views/favorites.view.js';
 import {
   initFriendsView,
   loadFriendsView,
+  refreshFriendComparisonIfVisible,
   refreshPendingRequestsBadge
 } from './views/friends.view.js';
 import { initGenresView, renderGenresView } from './views/genres.view.js';
@@ -15,7 +16,8 @@ import {
   fetchAndRenderBooks,
   handleToggleFavorite,
   initLibraryView,
-  openDetailsModal
+  openDetailsModal,
+  openPrefilledBookModal
 } from './views/library.view.js';
 
 const SECTION_TITLES = {
@@ -26,14 +28,12 @@ const SECTION_TITLES = {
 };
 
 function hydrateStaticIcons() {
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  if (mobileMenuBtn) mobileMenuBtn.innerHTML = icon('menu', 'w-5 h-5');
-
-  const mobileCloseBtn = document.getElementById('mobileCloseSidebarBtn');
-  if (mobileCloseBtn) mobileCloseBtn.innerHTML = icon('x', 'w-5 h-5');
-
   document.querySelectorAll('[data-nav-icon]').forEach((el) => {
     el.innerHTML = icon(el.getAttribute('data-nav-icon'), 'w-4 h-4');
+  });
+
+  document.querySelectorAll('[data-mobile-nav-icon]').forEach((el) => {
+    el.innerHTML = icon(el.getAttribute('data-mobile-nav-icon'), 'w-5 h-5');
   });
 
   document.querySelectorAll('[data-btn-icon]').forEach((el) => {
@@ -43,14 +43,26 @@ function hydrateStaticIcons() {
   document.querySelectorAll('[data-modal-close-icon]').forEach((el) => {
     el.innerHTML = icon('x', 'w-5 h-5');
   });
+
+  const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+  if (mobileLogoutBtn) mobileLogoutBtn.innerHTML = icon('logOut', 'w-4 h-4');
 }
 
 function updateThemeButtonUI() {
   const iconEl = document.getElementById('themeToggleIcon');
   const labelEl = document.getElementById('themeToggleLabel');
+  const mobileThemeBtn = document.getElementById('mobileThemeToggleBtn');
   const isDark = state.theme === 'dark';
 
-  if (iconEl) iconEl.innerHTML = icon(isDark ? 'sun' : 'moon', 'w-4 h-4');
+  const iconSvg = icon(isDark ? 'sun' : 'moon', 'w-4 h-4');
+  if (iconEl) iconEl.innerHTML = iconSvg;
+  if (mobileThemeBtn) {
+    mobileThemeBtn.innerHTML = iconSvg;
+    mobileThemeBtn.setAttribute(
+      'aria-label',
+      isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+    );
+  }
   if (labelEl) labelEl.textContent = isDark ? 'Light Mode' : 'Dark Mode';
 }
 
@@ -65,15 +77,6 @@ function updateSidebarCounts() {
   }
 }
 
-function setMobileSidebarOpen(isOpen) {
-  const sidebar = document.getElementById('appSidebar');
-  const overlay = document.getElementById('mobileOverlay');
-  if (!sidebar || !overlay) return;
-
-  sidebar.classList.toggle('-translate-x-full', !isOpen);
-  overlay.classList.toggle('hidden', !isOpen);
-}
-
 function showSection(sectionId) {
   state.activeSection = sectionId;
 
@@ -82,7 +85,8 @@ function showSection(sectionId) {
     section.classList.toggle('hidden', !isTarget);
   });
 
-  document.querySelectorAll('[data-nav-section]').forEach((btn) => {
+  // Sync desktop sidebar active styles
+  document.querySelectorAll('.sidebar-nav-item[data-nav-section]').forEach((btn) => {
     const isActive = btn.getAttribute('data-nav-section') === sectionId;
     btn.classList.toggle('bg-accent', isActive);
     btn.classList.toggle('text-white', isActive);
@@ -90,6 +94,13 @@ function showSection(sectionId) {
     btn.classList.toggle('text-ink-secondary', !isActive);
     btn.classList.toggle('hover:text-ink', !isActive);
     btn.classList.toggle('hover:bg-surface-hover', !isActive);
+  });
+
+  // Sync mobile bottom tab bar active styles
+  document.querySelectorAll('.mobile-nav-item[data-nav-section]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-nav-section') === sectionId;
+    btn.classList.toggle('text-accent', isActive);
+    btn.classList.toggle('text-ink-muted', !isActive);
   });
 
   const mobileTitle = document.getElementById('mobileHeaderTitle');
@@ -107,6 +118,8 @@ function showSection(sectionId) {
   } else if (sectionId === 'friends') {
     void loadFriendsView();
   }
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function renderAuthenticatedShell() {
@@ -142,7 +155,16 @@ function handleBooksUpdated() {
     });
   } else if (state.activeSection === 'genres') {
     renderGenresView();
+  } else if (state.activeSection === 'friends') {
+    refreshFriendComparisonIfVisible();
   }
+}
+
+function performLogout() {
+  clearToken();
+  resetUserState();
+  renderAuthenticatedShell();
+  showToast('You have been logged out.', 'info');
 }
 
 function bootstrap() {
@@ -180,43 +202,31 @@ function bootstrap() {
   });
 
   initFriendsView({
-    onOpenDetails: openDetailsModal
+    onOpenDetails: openDetailsModal,
+    onSaveToLibrary: (friendBook) => {
+      openPrefilledBookModal(friendBook);
+    }
   });
 
-  // Navigation clicks
+  // Navigation clicks (both desktop sidebar and mobile bottom tab bar)
   document.querySelectorAll('[data-nav-section]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-nav-section');
       showSection(target);
-      setMobileSidebarOpen(false);
     });
   });
 
-  // Mobile drawer
-  document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
-    setMobileSidebarOpen(true);
-  });
-  document.getElementById('mobileCloseSidebarBtn')?.addEventListener('click', () => {
-    setMobileSidebarOpen(false);
-  });
-  document.getElementById('mobileOverlay')?.addEventListener('click', () => {
-    setMobileSidebarOpen(false);
-  });
-
-  // Theme toggle
-  document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+  // Theme toggles (desktop sidebar + mobile top bar)
+  const handleThemeToggle = () => {
     toggleTheme();
     updateThemeButtonUI();
-  });
+  };
+  document.getElementById('themeToggleBtn')?.addEventListener('click', handleThemeToggle);
+  document.getElementById('mobileThemeToggleBtn')?.addEventListener('click', handleThemeToggle);
 
-  // Logout
-  document.getElementById('logoutBtn')?.addEventListener('click', () => {
-    clearToken();
-    resetUserState();
-    setMobileSidebarOpen(false);
-    renderAuthenticatedShell();
-    showToast('You have been logged out.', 'info');
-  });
+  // Logout (desktop sidebar + mobile top bar)
+  document.getElementById('logoutBtn')?.addEventListener('click', performLogout);
+  document.getElementById('mobileLogoutBtn')?.addEventListener('click', performLogout);
 
   renderAuthenticatedShell();
 }

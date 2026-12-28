@@ -10,10 +10,19 @@ export const state = {
   genreSearchQuery: '',
   collapsedYears: new Set(),
   customAddedYears: new Set(),
+  friendsList: [],
+  pendingRequests: [],
   pendingRequestsCount: 0,
+  sentRequestIds: new Set(),
+  activeFriendsSubTab: 'friends',
+  friendsLocalFilter: '',
   selectedFriend: null,
   selectedFriendBooks: [],
+  friendSearchQuery: '',
   friendStatusFilter: 'all',
+  friendGenreFilter: 'all',
+  friendSortMode: 'by_year',
+  isMobileFriendDetailOpen: false,
   theme: localStorage.getItem(THEME_STORAGE_KEY) || 'dark'
 };
 
@@ -38,8 +47,17 @@ export function resetUserState() {
   state.genreSearchQuery = '';
   state.collapsedYears.clear();
   state.customAddedYears.clear();
+  state.friendsList = [];
+  state.pendingRequests = [];
   state.pendingRequestsCount = 0;
+  state.sentRequestIds.clear();
+  state.activeFriendsSubTab = 'friends';
+  state.friendsLocalFilter = '';
   state.selectedFriend = null;
   state.selectedFriendBooks = [];
+  state.friendSearchQuery = '';
   state.friendStatusFilter = 'all';
+  state.friendGenreFilter = 'all';
+  state.friendSortMode = 'by_year';
+  state.isMobileFriendDetailOpen = false;
 }

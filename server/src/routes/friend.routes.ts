@@ -33,6 +33,12 @@ router.patch(
   friendController.acceptFriendRequest
 );
 
+router.patch(
+  '/requests/:requestId/reject',
+  validateRequest({ params: requestIdParamSchema }),
+  friendController.rejectFriendRequest
+);
+
 router.get('/', friendController.getFriends);
 
 router.get(

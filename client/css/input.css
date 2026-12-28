@@ -91,13 +91,14 @@
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   button:not(:disabled),
@@ -125,7 +126,26 @@
   }
 }
 
-/* Book card elevation */
+/* Safe area helpers for notched mobile devices */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Clean horizontal pill scrollbars on touch screens */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Book card elevation (hover lift only on fine pointer devices) */
 .book-card {
   box-shadow: var(--shadow-card);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
@@ -133,10 +153,16 @@
     border-color 0.2s ease;
 }
 
-.book-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+.book-card:active {
+  transform: scale(0.99);
 }
 
 /* Status pills */
@@ -160,14 +186,20 @@
   color: var(--danger);
 }
 
-/* Modal animation */
+/* Modal & Bottom Sheet animations */
 .modal-backdrop {
   animation: fadeIn 0.16s ease-out;
 }
 
 .modal-panel {
   box-shadow: var(--shadow-modal);
-  animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 639px) {
+  .modal-sheet {
+    animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 /* Toast animation */
@@ -192,6 +224,17 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

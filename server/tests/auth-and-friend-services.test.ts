@@ -200,4 +200,56 @@ describe('FriendService', () => {
       code: ERROR_CODES.NOT_FRIENDS
     });
   });
+
+  it('rejects a pending friend request when requested by its receiver', async () => {
+    const requestRepo = createMockFriendRequestRepo();
+    const receiverId = new Types.ObjectId('507f1f77bcf86cd799439011');
+    const requestDoc = {
+      sender: new Types.ObjectId('507f1f77bcf86cd799439012'),
+      receiver: receiverId,
+      status: 'pending'
+    } as unknown as FriendRequestDocument;
+
+    vi.mocked(requestRepo.findById).mockResolvedValue(requestDoc);
+    vi.mocked(requestRepo.save).mockResolvedValue(requestDoc);
+
+    const service = new FriendService(
+      createMockUserRepo(),
+      requestRepo,
+      createMockBookRepo()
+    );
+
+    await service.rejectFriendRequest(
+      receiverId.toString(),
+      '507f1f77bcf86cd799439099'
+    );
+
+    expect(requestDoc.status).toBe('rejected');
+    expect(requestRepo.save).toHaveBeenCalledWith(requestDoc);
+  });
+
+  it('forbids rejecting a friend request belonging to another receiver', async () => {
+    const requestRepo = createMockFriendRequestRepo();
+    vi.mocked(requestRepo.findById).mockResolvedValue({
+      sender: new Types.ObjectId('507f1f77bcf86cd799439012'),
+      receiver: new Types.ObjectId('507f1f77bcf86cd799439013'),
+      status: 'pending'
+    } as unknown as FriendRequestDocument);
+
+    const service = new FriendService(
+      createMockUserRepo(),
+      requestRepo,
+      createMockBookRepo()
+    );
+
+    await expect(
+      service.rejectFriendRequest(
+        '507f1f77bcf86cd799439011',
+        '507f1f77bcf86cd799439099'
+      )
+    ).rejects.toMatchObject({
+      statusCode: 403,
+      code: ERROR_CODES.FORBIDDEN
+    });
+  });
 });
