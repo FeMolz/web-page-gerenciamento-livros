@@ -334,7 +334,7 @@
   </div>
 
   <!-- Auth Section -->
-  <section id="authSection" class="min-h-dvh flex items-center justify-center p-4 bg-canvas safe-top safe-bottom">
+  <section id="authSection" class="min-h-dvh flex items-center justify-center p-4 safe-pt-4 safe-pb-4 bg-canvas">
     <div class="w-full max-w-md bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
       <div class="text-center space-y-2">
         <img src="assets/img/books.png" alt="Logo" class="w-14 h-14 mx-auto object-contain">
@@ -467,7 +467,7 @@
           class="p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors" data-modal-close-icon></button>
       </div>
 
-      <form id="registerForm" class="p-5 sm:p-6 overflow-y-auto space-y-5 safe-bottom">
+      <form id="registerForm" class="p-5 sm:p-6 safe-pb-5 sm:safe-pb-6 overflow-y-auto space-y-5">
         <input type="hidden" id="bookId" name="bookId">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
           <!-- Left Column: Live Cover Preview + Quick Status/Rating -->
@@ -578,14 +578,14 @@
       <div class="sm:hidden w-10 h-1 rounded-full bg-border-strong mx-auto mt-2.5 shrink-0"></div>
       <button type="button" data-close-modal="detailsModal" aria-label="Close modal"
         class="absolute top-3.5 right-3.5 z-10 p-2 rounded-xl bg-surface/85 text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors" data-modal-close-icon></button>
-      <div id="bookDetails" class="p-5 sm:p-6 overflow-y-auto safe-bottom"></div>
+      <div id="bookDetails" class="p-5 sm:p-6 safe-pb-5 sm:safe-pb-6 overflow-y-auto"></div>
     </div>
   </div>
 
   <!-- Add Year Modal -->
   <div id="addYearModal" data-modal role="dialog" aria-modal="true" aria-labelledby="addYearTitle"
     class="modal-backdrop hidden fixed inset-0 z-50 items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70">
-    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 space-y-5 safe-bottom">
+    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 safe-pb-6 space-y-5">
       <div class="flex items-center justify-between">
         <h2 id="addYearTitle" class="font-serif text-xl font-semibold text-ink">Add Reading Year</h2>
         <button type="button" data-close-modal="addYearModal" aria-label="Close modal"
@@ -610,7 +610,7 @@
   <!-- Edit Year Modal -->
   <div id="editYearModal" data-modal role="dialog" aria-modal="true" aria-labelledby="editYearTitle"
     class="modal-backdrop hidden fixed inset-0 z-50 items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70">
-    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 space-y-5 safe-bottom">
+    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 safe-pb-6 space-y-5">
       <div class="flex items-center justify-between">
         <h2 id="editYearTitle" class="font-serif text-xl font-semibold text-ink">Rename Reading Year</h2>
         <button type="button" data-close-modal="editYearModal" aria-label="Close modal"
@@ -661,12 +661,12 @@
         </div>
       </div>
 
-      <div id="manageGenresSuggestedPanel" class="p-5 sm:p-6 overflow-y-auto space-y-4 safe-bottom"></div>
+      <div id="manageGenresSuggestedPanel" class="p-5 sm:p-6 safe-pb-5 sm:safe-pb-6 overflow-y-auto space-y-4"></div>
 
       <div id="manageGenresAllPanel" class="hidden flex-col flex-1 min-h-0">
         <div id="manageGenresAllList" class="px-5 sm:px-6 py-4 overflow-y-auto space-y-2 flex-1"></div>
         <div id="manageGenresActionBar"
-          class="hidden px-5 sm:px-6 py-4 border-t border-border-subtle bg-surface space-y-3 shrink-0 safe-bottom"></div>
+          class="hidden px-5 sm:px-6 py-4 safe-pb-4 border-t border-border-subtle bg-surface space-y-3 shrink-0"></div>
       </div>
     </div>
   </div>
@@ -674,7 +674,7 @@
   <!-- Confirmation Modal -->
   <div id="confirmationModal" data-modal role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle"
     class="modal-backdrop hidden fixed inset-0 z-50 items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70">
-    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 space-y-4 safe-bottom">
+    <div class="modal-panel modal-sheet w-full sm:max-w-sm bg-elevated border-t sm:border border-border-subtle rounded-t-3xl sm:rounded-2xl p-6 safe-pb-6 space-y-4">
       <h2 id="confirmModalTitle" class="font-serif text-lg font-semibold text-ink">Are you sure?</h2>
       <p id="confirmationMessage" class="text-sm text-ink-secondary leading-relaxed"></p>
       <div class="flex justify-end gap-2.5 pt-2">

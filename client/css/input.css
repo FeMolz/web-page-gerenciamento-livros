@@ -127,12 +127,20 @@
 }
 
 /* Safe area helpers for notched mobile devices */
-.safe-top {
+@utility safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-.safe-bottom {
+@utility safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility safe-pt-* {
+  padding-top: calc(--spacing(--value(integer)) + env(safe-area-inset-top, 0px));
+}
+
+@utility safe-pb-* {
+  padding-bottom: calc(--spacing(--value(integer)) + env(safe-area-inset-bottom, 0px));
 }
 
 /* Clean horizontal pill scrollbars on touch screens */
