@@ -47,6 +47,24 @@ export function formatAuthors(authors) {
   return authors || 'Unknown Author';
 }
 
+export function formatPublicationYear(year) {
+  if (
+    year === null ||
+    year === undefined ||
+    (typeof year === 'string' && year.trim() === '')
+  ) {
+    return '';
+  }
+  const numericYear = Number(year);
+  if (!Number.isFinite(numericYear)) {
+    return '';
+  }
+  if (numericYear < 0) {
+    return `${Math.abs(numericYear)} a.c.`;
+  }
+  return String(numericYear);
+}
+
 export function renderStars(rating) {
   if (rating === null || rating === undefined || rating === '') {
     return '';

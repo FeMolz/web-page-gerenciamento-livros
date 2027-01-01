@@ -50,6 +50,22 @@ describe('API Routes & Boundary Validation', () => {
     expect(response.body.error.details.length).toBeGreaterThanOrEqual(3);
   });
 
+  it('rejects non-integer publicationYear on POST /api/books with 400 VALIDATION_ERROR', async () => {
+    const token = generateTestToken();
+    const response = await request(app)
+      .post('/api/books')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'The Republic',
+        authors: ['Plato'],
+        readingYear: 2026,
+        publicationYear: -380.5
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('validates ObjectId params on GET /api/books/:id', async () => {
     const token = generateTestToken();
     const response = await request(app)

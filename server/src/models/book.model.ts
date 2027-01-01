@@ -47,8 +47,10 @@ const bookSchema = new Schema<IBook>(
     },
     publicationYear: {
       type: Number,
-      min: [1000, 'Invalid publication year'],
-      max: [new Date().getFullYear() + 1, 'Publication year cannot be in the distant future']
+      validate: {
+        validator: (value: number) => Number.isInteger(value),
+        message: 'Publication year must be an integer'
+      }
     },
     genres: {
       type: [String],

@@ -11,6 +11,7 @@ import {
   debounce,
   escapeHtml,
   formatAuthors,
+  formatPublicationYear,
   getStatusMeta,
   renderStars,
   setButtonLoading
@@ -473,6 +474,7 @@ export function openDetailsModal(
 
   const statusMeta = getStatusMeta(book.status);
   const authorsText = formatAuthors(book.authors);
+  const formattedPublicationYear = formatPublicationYear(book.publicationYear);
   const genres = Array.isArray(book.genres) ? book.genres.filter(Boolean) : [];
   const hasRating = book.rating !== null && book.rating !== undefined && book.rating !== '';
 
@@ -542,7 +544,7 @@ export function openDetailsModal(
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-ink-muted">
           ${book.publisher ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Publisher:</strong> ${escapeHtml(book.publisher)}</span>` : ''}
-          ${book.publicationYear ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Published:</strong> ${escapeHtml(book.publicationYear)}</span>` : ''}
+          ${formattedPublicationYear ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Published:</strong> ${escapeHtml(formattedPublicationYear)}</span>` : ''}
           ${book.pages ? `<span class="px-2.5 py-1 rounded-lg bg-surface border border-border-subtle"><strong class="text-ink-secondary">Pages:</strong> ${escapeHtml(book.pages)}</span>` : ''}
         </div>
 

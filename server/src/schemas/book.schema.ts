@@ -21,6 +21,9 @@ const optionalNumber = (schema: z.ZodType<number>) =>
     if (value === '' || value === null || value === undefined) {
       return undefined;
     }
+    if (typeof value === 'string' && value.trim() === '') {
+      return undefined;
+    }
     return value;
   }, z.coerce.number().pipe(schema).optional());
 
@@ -39,7 +42,9 @@ const optionalCoverUrl = z.preprocess(
     .optional()
 );
 
-const currentMaxPublicationYear = (): number => new Date().getFullYear() + 1;
+const publicationYearSchema = optionalNumber(
+  z.number().int('Publication year must be an integer.')
+);
 
 export const createBookSchema = z.object({
   title: z.string().trim().min(1, 'Book title is required.'),
@@ -48,15 +53,7 @@ export const createBookSchema = z.object({
     .min(1, 'At least one author is required.'),
   isbn: optionalTrimmedString,
   publisher: optionalTrimmedString,
-  publicationYear: optionalNumber(
-    z
-      .number()
-      .int('Publication year must be an integer.')
-      .min(1000, 'Publication year must be at least 1000.')
-      .refine((year) => year <= currentMaxPublicationYear(), {
-        message: 'Publication year cannot be in the distant future.'
-      })
-  ),
+  publicationYear: publicationYearSchema,
   genres: z
     .array(z.string())
     .transform((items) => sanitizeGenres(items))
@@ -104,15 +101,7 @@ export const updateBookSchema = z
       .optional(),
     isbn: optionalTrimmedString,
     publisher: optionalTrimmedString,
-    publicationYear: optionalNumber(
-      z
-        .number()
-        .int('Publication year must be an integer.')
-        .min(1000, 'Publication year must be at least 1000.')
-        .refine((year) => year <= currentMaxPublicationYear(), {
-          message: 'Publication year cannot be in the distant future.'
-        })
-    ),
+    publicationYear: publicationYearSchema,
     genres: z
       .array(z.string())
       .transform((items) => sanitizeGenres(items))
